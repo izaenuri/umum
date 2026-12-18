@@ -1,0 +1,17 @@
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    HF_HOME=/models/huggingface \
+    XDG_CACHE_HOME=/models/cache
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libgl1 libglib2.0-0 curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Torch CPU-only (tanpa CUDA, image jauh lebih kecil)
+RUN pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu \
+ && pip install "opendataloader-pdf[hybrid]"
+
+EXPOSE 5002
+CMD ["opendataloader-pdf-hybrid", "--port", "5002"]
